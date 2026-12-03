@@ -1,0 +1,20 @@
+__pycache__/
+*.egg-info/
+/build/
+/dist/
+/venv/
+/.venv/
+.env
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.db
+*.db-shm
+*.db-wal
+/evals/repos/
+/evals/results/
+
+# Editors / local tools
+.vscode/
+.idea/
+.claude/settings.local.json

@@ -1,0 +1,146 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "semantic-code-search"
+dynamic = ["version"]
+description = "Index code repositories and search them by meaning."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi",
+    "mcp>=2.3,<3",
+    "numpy",
+    "pydantic>=2.7",
+    "torch",
+    "transformers>=4.40,<5",
+    "tree-sitter>=0.23",
+    "tree-sitter-python>=0.23",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = ["mypy", "ruff"]
+test = ["httpx", "pytest", "pytest-asyncio"]
+
+[project.scripts]
+code-search = "semantic_code_search._cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"semantic_code_search" = ["**/py.typed"]
+
+[tool.setuptools.dynamic]
+version = { attr = "semantic_code_search._version.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+log_cli = true
+
+# https://mypy.readthedocs.io/en/stable/config_file.html
+[tool.mypy]
+packages = ["semantic_code_search", "tests"]
+mypy_path = ["src"]
+python_version = "3.12"
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_unreachable = true
+show_error_context = true
+
+# https://docs.astral.sh/ruff/configuration/
+# https://docs.astral.sh/ruff/settings
+[tool.ruff]
+line-length = 80
+target-version = "py312"
+extend-exclude = ["evals/repos", "tests/fixtures"]
+
+[tool.ruff.lint]
+extend-select = [
+    "C90",   # mccabe
+    "I",     # isort
+    "N",     # pep8-naming
+    "D",     # pydocstyle
+    "UP",    # pyupgrade
+    "YTT",   # flake8-2020
+    "ANN",   # flake8-annotations
+    "ASYNC", # flake8-async
+    "S",     # flake8-bandit
+    "BLE",   # flake8-blind-except
+    "FBT",   # flake8-boolean-trap
+    "B",     # flake8-bugbear
+    "A",     # flake8-builtins
+    "COM",   # flake8-commas
+    "C4",    # flake8-comprehensions
+    "DTZ",   # flake8-datetimez
+    "T10",   # flake8-debugger
+    "EM",    # flake8-errmsg
+    "EXE",   # flake8-executable
+    "FA",    # flake8-future-annotations
+    "ISC",   # flake8-implicit-str-concat
+    "ICN",   # flake8-import-conventions
+    "G",     # flake8-logging-format
+    "INP",   # flake8-no-pep420
+    "PIE",   # flake8-pie
+    "T20",   # flake8-print
+    "PYI",   # flake8-pyi
+    "PT",    # flake8-pytest-style
+    "Q",     # flake8-quotes
+    "RSE",   # flake8-raise
+    "RET",   # flake8-return
+    "SLF",   # flake8-self
+    "SLOT",  # flake8-slots
+    "SIM",   # flake8-simplify
+    "TID",   # flake8-tidy-imports
+    "INT",   # flake8-gettext
+    "ARG",   # flake8-unused-arguments
+    "PTH",   # flake8-use-pathlib
+    "TD",    # flake8-todos
+    "FIX",   # flake8-fixme
+    "ERA",   # eradicate
+    "PGH",   # pygrep-hooks
+    "PL",    # Pylint
+    "TRY",   # tryceratops
+    "FLY",   # flynt
+    "NPY",   # NumPy-specific rules
+    "PERF",  # Perflint
+    "FURB",  # refurb
+    "LOG",   # flake8-logging
+    "RUF",   # Ruff-specific rules
+]
+extend-ignore = [
+    "ANN002",  # Missing type annotation for `*args`
+    "ANN003",  # Missing type annotation for `**kwargs`
+    "FIX002",  # Line contains TODO - consider resolving the issue
+    "D413",    # We don't want docstrings to end with an empty line
+    "EM101",   # Exception must not use a string literal
+    "EM102",   # Exception must not use a f-string literal
+    "FBT001",  # Boolean-typed positional argument in function definition
+    "FBT002",  # Boolean default positional argument in function definition
+    "PLR0912", # We don't want to restrict the number of branches
+    "PLR0913", # We don't want to restrict the number of function arguments
+    "PLR0915", # We don't want to restrict the number of statements
+    "PLR0917", # We don't want to restrict the number of positional arguments
+    "S101",    # assert in tests is OK
+    "TD003",   # Missing issue link for this TODO
+    "TRY003",  # Avoid specifying long messages outside the exception class
+]
+# Avoid trying to fix flake8-bugbear (`B`) violations.
+unfixable = ["B"]
+
+[tool.ruff.lint.extend-per-file-ignores]
+"__init__.py" = [
+    "F401", # Ignore unused imports in all `__init__.py` files.
+]
+"src/semantic_code_search/_cli.py" = [
+    "T201", # Printing is what a command-line interface does.
+]
+"evals/run_eval.py" = [
+    "INP001", # A standalone script, not part of a package.
+    "T201",   # Prints the results table.
+]
+
+[tool.ruff.lint.isort]
+known-local-folder = ["semantic_code_search", "tests"]
